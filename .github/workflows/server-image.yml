@@ -1,6 +1,6 @@
 name: server-image
 
-# Builds the multi-arch qubit-server image, with the web dashboard baked in. Pushes ghcr.io/loopyreviews/qubit-server:<sha> and
+# Builds the multi-arch qubit-server image, with the web dashboard baked in. Pushes ghcr.io/breezyindustries/qubit-server:<sha> and
 # :latest on main; pull requests only build. Each architecture builds natively (no QEMU), then a
 # final job stitches the per-arch digests into one manifest list.
 # A release (release.yml) calls it to push :X.Y.Z, :X.Y and :latest as well (the full version alone
@@ -65,7 +65,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/loopyreviews/qubit-server
+  IMAGE: ghcr.io/breezyindustries/qubit-server
   # Called by a release: push when it says so. Otherwise: push on main, never for pull requests.
   PUSH: ${{ inputs.version != '' && inputs.publish || inputs.version == '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
   # Tags besides :<sha>. Main moves :latest; a release names its own.

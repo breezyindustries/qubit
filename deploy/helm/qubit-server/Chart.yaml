@@ -6,5 +6,5 @@ version: 0.1.0
 appVersion: "latest"
 home: https://usequbit.app
 sources:
-  - https://github.com/loopyreviews/qubit
+  - https://github.com/breezyindustries/qubit
 keywords: [qubit, ssh, vault, e2ee, ssh-ca]

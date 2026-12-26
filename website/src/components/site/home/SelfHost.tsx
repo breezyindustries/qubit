@@ -18,7 +18,7 @@ const terms: Record<string, string> = {
     -p 8787:8787 -v qubit-data:/data \\
     -e QUBIT_SECRET_KEY="$(openssl rand -base64 32)" \\
     -e QUBIT_PUBLIC_URL=https://qubit.example.com \\
-    --read-only ghcr.io/loopyreviews/qubit-server
+    --read-only ghcr.io/breezyindustries/qubit-server
 
 <span class="p">$</span> curl https://qubit.example.com/readyz
 <span class="ok">ready</span>`,

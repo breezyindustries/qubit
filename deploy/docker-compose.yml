@@ -18,7 +18,7 @@ name: qubit
 
 services:
   qubit-server:
-    image: ${QUBIT_IMAGE:-ghcr.io/loopyreviews/qubit-server}:${QUBIT_VERSION:-latest}
+    image: ${QUBIT_IMAGE:-ghcr.io/breezyindustries/qubit-server}:${QUBIT_VERSION:-latest}
     restart: unless-stopped
     environment:
       QUBIT_SECRET_KEY: ${QUBIT_SECRET_KEY:?set QUBIT_SECRET_KEY in .env (openssl rand -base64 32)}

@@ -6,7 +6,7 @@ icon: ship-wheel
 ---
 
 The chart is in
-[`deploy/helm/qubit-server`](https://github.com/loopyreviews/qubit/tree/main/deploy/helm/qubit-server).
+[`deploy/helm/qubit-server`](https://github.com/breezyindustries/qubit/tree/main/deploy/helm/qubit-server).
 
 ```bash
 kubectl create secret generic qubit-secret-key \
@@ -48,7 +48,7 @@ helm upgrade --install qubit deploy/helm/qubit-server \
 
 | Value | Default | Meaning |
 | --- | --- | --- |
-| `image.repository` | `ghcr.io/loopyreviews/qubit-server` | |
+| `image.repository` | `ghcr.io/breezyindustries/qubit-server` | |
 | `image.tag` | the chart's `appVersion` | Pin a commit SHA in production. |
 | `replicaCount` | `1` | Must stay 1 with SQLite. |
 | `publicUrl` | empty | `QUBIT_PUBLIC_URL`. |

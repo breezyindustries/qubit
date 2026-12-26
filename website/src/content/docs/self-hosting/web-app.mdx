@@ -11,7 +11,7 @@ credentials.
 
 | | |
 | --- | --- |
-| Image | `ghcr.io/loopyreviews/qubit-app-web`, for `linux/amd64` and `linux/arm64` |
+| Image | `ghcr.io/breezyindustries/qubit-app-web`, for `linux/amd64` and `linux/arm64` |
 | Tags | The full git commit SHA of every build of `main`, plus `latest`. Pin a SHA in production. |
 | Port | `8787`. `GET /healthz` answers `ok` without sign-in. |
 | What works | Kubernetes mode: clusters, workloads, logs, events, YAML, Helm releases, RBAC. |
@@ -80,7 +80,7 @@ docker run -d --name qubit-app-web \
   -v "$PWD/kubeconfig:/kube/config:ro" -e KUBECONFIG=/kube/config \
   -e QUBIT_WEB_LOGIN_HEADER=x-forwarded-email \
   --read-only --tmpfs /tmp --restart unless-stopped \
-  ghcr.io/loopyreviews/qubit-app-web:latest
+  ghcr.io/breezyindustries/qubit-app-web:latest
 ```
 
 Then point your proxy at `127.0.0.1:8788`. The image has a built-in `HEALTHCHECK`
@@ -88,7 +88,7 @@ Then point your proxy at `127.0.0.1:8788`. The image has a built-in `HEALTHCHECK
 
 ## Docker Compose, next to the server
 
-[`deploy/docker-compose.app-web.yml`](https://github.com/loopyreviews/qubit/blob/main/deploy/docker-compose.app-web.yml)
+[`deploy/docker-compose.app-web.yml`](https://github.com/breezyindustries/qubit/blob/main/deploy/docker-compose.app-web.yml)
 adds an `app-web` service on `127.0.0.1:8788`. In `.env`:
 
 ```bash .env
@@ -146,7 +146,7 @@ helm upgrade --install qubit deploy/helm/qubit-server -f values-app-web.yaml ...
 | Value | Default | Meaning |
 | --- | --- | --- |
 | `appWeb.enabled` | `false` | Deployment, Service, ServiceAccount, ClusterRole and binding. |
-| `appWeb.image.repository` / `.tag` | `ghcr.io/loopyreviews/qubit-app-web` / the chart's `appVersion` | Pin a commit SHA in production. |
+| `appWeb.image.repository` / `.tag` | `ghcr.io/breezyindustries/qubit-app-web` / the chart's `appVersion` | Pin a commit SHA in production. |
 | `appWeb.loginHeader` | empty, required | The header your proxy sets. |
 | `appWeb.allowLogins` | `[]` | Only these emails. |
 | `appWeb.allowWrites` | `false` | Changes through the app. The chart's ClusterRole then allows every verb on everything. |

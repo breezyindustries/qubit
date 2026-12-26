@@ -18,7 +18,7 @@
 
 services:
   app-web:
-    image: ${QUBIT_APP_WEB_IMAGE:-ghcr.io/loopyreviews/qubit-app-web}:${QUBIT_VERSION:-latest}
+    image: ${QUBIT_APP_WEB_IMAGE:-ghcr.io/breezyindustries/qubit-app-web}:${QUBIT_VERSION:-latest}
     restart: unless-stopped
     environment:
       QUBIT_WEB_LOGIN_HEADER: ${QUBIT_APP_WEB_LOGIN_HEADER:-}

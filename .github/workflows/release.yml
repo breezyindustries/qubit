@@ -17,7 +17,7 @@ name: release
 # download page's latest/<name> copies and the feeds. The feeds are mirrored to the old host,
 # downloads.tryloopy.app/desktop/qubit, which 0.5.0 and earlier read. The role it assumes is the
 # repository variable DOWNLOADS_ROLE_ARN.
-#   Images     ghcr.io/loopyreviews/qubit-{server,web,docs,app-web}:X.Y.Z, :X.Y and :latest
+#   Images     ghcr.io/breezyindustries/qubit-{server,web,docs,app-web}:X.Y.Z, :X.Y and :latest
 #              (a prerelease such as v0.6.0-rc.1 gets its full version only and is marked prerelease)
 #
 # Run it by hand (workflow_dispatch) for a dry run: it builds everything, uploads the files as a

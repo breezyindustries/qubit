@@ -9,7 +9,7 @@ device before it is uploaded, and the server never sees your password or your ke
 some metadata, and it holds one real secret of its own (the org SSH certificate authority). Both are
 spelled out in [Security and threat model](#security-and-threat-model).
 
-- Image: `ghcr.io/loopyreviews/qubit-server` (linux/amd64 and linux/arm64). Tags: the full git
+- Image: `ghcr.io/breezyindustries/qubit-server` (linux/amd64 and linux/arm64). Tags: the full git
   commit SHA for every build of `main`, plus `latest`. Pin a SHA in production.
 - Storage: SQLite (single instance, zero setup) or PostgreSQL (several replicas).
 - Ports: `8787` for the app and API, `9787` for Prometheus metrics. Keep `9787` private.
@@ -20,7 +20,7 @@ spelled out in [Security and threat model](#security-and-threat-model).
 
 ```sh
 openssl rand -base64 32
-# or: docker run --rm ghcr.io/loopyreviews/qubit-server gen-secret
+# or: docker run --rm ghcr.io/breezyindustries/qubit-server gen-secret
 ```
 
 Store it in your password manager **and** your backup system. It is the one value you cannot lose:
@@ -35,7 +35,7 @@ docker run -d --name qubit \
   -e QUBIT_SECRET_KEY='<the key from step 1>' \
   -e QUBIT_PUBLIC_URL='https://qubit.example.com' \
   --read-only --tmpfs /tmp --restart unless-stopped \
-  ghcr.io/loopyreviews/qubit-server:latest
+  ghcr.io/breezyindustries/qubit-server:latest
 ```
 
 The container runs as uid 65532 on a distroless base, works with a read-only root filesystem, and
@@ -263,7 +263,7 @@ qubit-server healthcheck [URL]   exit 0 if URL (default http://127.0.0.1:8787/he
 ```
 
 With Docker, add the subcommand after the image name, for example
-`docker run --rm -e ... ghcr.io/loopyreviews/qubit-server:<tag> migrate`.
+`docker run --rm -e ... ghcr.io/breezyindustries/qubit-server:<tag> migrate`.
 
 ## Using the SSH CA
 
@@ -332,7 +332,7 @@ same file over a network volume.
 
 ## Qubit in a browser (optional)
 
-`ghcr.io/loopyreviews/qubit-app-web` serves the Qubit app as WebAssembly and runs its Kubernetes
+`ghcr.io/breezyindustries/qubit-app-web` serves the Qubit app as WebAssembly and runs its Kubernetes
 calls in the container, with a mounted kubeconfig or, in a pod, its ServiceAccount. Read-only unless
 `QUBIT_WEB_ALLOW_WRITES=true`. Kubernetes-only with `QUBIT_WEB_KUBE_ONLY=true` (the `qubit-web
 --kube-only` flag; Helm: `appWeb.kubeOnly`): the web app then has no SSH mode — no mode switch, no
@@ -368,7 +368,7 @@ downtime beyond a restart:
    ```sh
    docker run --rm -v qubit-data:/data \
      -e QUBIT_SECRET_KEY=<new> -e QUBIT_SECRET_KEY_PREVIOUS=<old> \
-     ghcr.io/loopyreviews/qubit-server:<tag> rotate-secret-key
+     ghcr.io/breezyindustries/qubit-server:<tag> rotate-secret-key
    ```
 
    This re-encrypts every org CA key, pending invite, TOTP secret and saved email setting under the new key, in one

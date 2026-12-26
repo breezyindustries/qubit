@@ -3,7 +3,7 @@ import { DOCS, SITE } from "@/lib/site";
 
 export { DOCS };
 export const ORIGIN = SITE;
-export const GITHUB = "https://github.com/loopyreviews/qubit";
+export const GITHUB = "https://github.com/breezyindustries/qubit";
 /** The download page, which starts the visitor's download (src/app/(site)/download). */
 export const DOWNLOAD = "/download?auto";
 
