@@ -17,7 +17,7 @@ server can see](/docs/security/what-the-server-sees).
 
 | | |
 | --- | --- |
-| Image | `ghcr.io/loopyreviews/qubit-server`, for `linux/amd64` and `linux/arm64` |
+| Image | `ghcr.io/breezyindustries/qubit-server`, for `linux/amd64` and `linux/arm64` |
 | Tags | The full git commit SHA of every build of `main`, plus `latest`. Pin a SHA in production. |
 | Database | SQLite (one instance, nothing to set up) or [PostgreSQL](/docs/self-hosting/postgresql) (several replicas) |
 | Ports | `8787` for the app, the API and the web dashboard. `9787` for Prometheus metrics; keep it private. |
@@ -43,7 +43,7 @@ only to `/data`. It includes the web dashboard, so the same address serves the
 </Columns>
 
 To use Qubit's Kubernetes views from a browser, run the [web app](/docs/self-hosting/web-app) next
-to the server: `ghcr.io/loopyreviews/qubit-app-web`, read-only by default.
+to the server: `ghcr.io/breezyindustries/qubit-app-web`, read-only by default.
 
 ## The steps
 
@@ -51,7 +51,7 @@ to the server: `ghcr.io/loopyreviews/qubit-app-web`, read-only by default.
   <Step title="Generate the secret key">
     ```bash
     openssl rand -base64 32
-    # or: docker run --rm ghcr.io/loopyreviews/qubit-server gen-secret
+    # or: docker run --rm ghcr.io/breezyindustries/qubit-server gen-secret
     ```
 
     Keep it in your password manager and in your backups. It is the one value you can't lose:

@@ -41,7 +41,7 @@ RUN npm run build
 FROM gcr.io/distroless/nodejs24-debian12:nonroot
 LABEL org.opencontainers.image.title="qubit-web" \
       org.opencontainers.image.description="usequbit.app: Qubit's website, docs and web dashboard" \
-      org.opencontainers.image.source="https://github.com/loopyreviews/qubit" \
+      org.opencontainers.image.source="https://github.com/breezyindustries/qubit" \
       org.opencontainers.image.url="https://usequbit.app" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /srv

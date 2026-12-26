@@ -27,7 +27,7 @@ volume.
 ```bash Docker
 docker run --rm -v qubit-data:/data \
   -e QUBIT_SECRET_KEY='<your secret key>' \
-  ghcr.io/loopyreviews/qubit-server:<tag> setup-link
+  ghcr.io/breezyindustries/qubit-server:<tag> setup-link
 ```
 ```bash Compose
 docker compose -f deploy/docker-compose.yml exec qubit-server qubit-server setup-link

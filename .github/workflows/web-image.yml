@@ -2,7 +2,7 @@ name: web-image
 
 # Builds the usequbit.app image (website/: one Next.js app with the site, docs and dashboard; the
 # dashboard's account creation is crates/qubit-wasm, the vault's own Rust code as WebAssembly).
-# Pushes ghcr.io/loopyreviews/qubit-web:<sha> and :latest on main; pull requests only build.
+# Pushes ghcr.io/breezyindustries/qubit-web:<sha> and :latest on main; pull requests only build.
 # breezycourses/breezy-iac pins it (charts/qubit-cloud `web.image`).
 # A release (release.yml) calls it to push :X.Y.Z, :X.Y and :latest as well (the full version alone
 # for a prerelease).
@@ -50,7 +50,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/loopyreviews/qubit-web
+  IMAGE: ghcr.io/breezyindustries/qubit-web
   # Called by a release: push when it says so. Otherwise: push on main, never for pull requests.
   PUSH: ${{ inputs.version != '' && inputs.publish || inputs.version == '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
   # Tags besides :<sha>. Main moves :latest; a release names its own.

@@ -68,7 +68,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 FROM gcr.io/distroless/cc-debian12:nonroot
 LABEL org.opencontainers.image.title="qubit-server" \
       org.opencontainers.image.description="Self-hostable, zero-knowledge sync server for the Qubit vault (orgs, SSH CA)" \
-      org.opencontainers.image.source="https://github.com/loopyreviews/qubit" \
+      org.opencontainers.image.source="https://github.com/breezyindustries/qubit" \
       org.opencontainers.image.url="https://usequbit.app" \
       org.opencontainers.image.licenses="MIT"
 COPY --from=builder /out/qubit-server /usr/local/bin/qubit-server

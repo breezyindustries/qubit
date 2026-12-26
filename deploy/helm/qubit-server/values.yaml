@@ -1,7 +1,7 @@
 # Default values for qubit-server.
 
 image:
-  repository: ghcr.io/loopyreviews/qubit-server
+  repository: ghcr.io/breezyindustries/qubit-server
   # Defaults to the chart appVersion. Pin a commit SHA tag in production.
   tag: ""
   pullPolicy: IfNotPresent
@@ -122,13 +122,13 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
-# The Qubit app in a browser (ghcr.io/loopyreviews/qubit-app-web), next to the server. It shows
+# The Qubit app in a browser (ghcr.io/breezyindustries/qubit-app-web), next to the server. It shows
 # the cluster it runs in, as its own ServiceAccount (or the clusters in kubeconfig.existingSecret).
 # https://usequbit.app/docs/self-hosting/web-app
 appWeb:
   enabled: false
   image:
-    repository: ghcr.io/loopyreviews/qubit-app-web
+    repository: ghcr.io/breezyindustries/qubit-app-web
     # Defaults to the chart appVersion. Pin a commit SHA tag in production.
     tag: ""
     pullPolicy: IfNotPresent

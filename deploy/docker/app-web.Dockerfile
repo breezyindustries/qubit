@@ -67,7 +67,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 FROM gcr.io/distroless/cc-debian12:nonroot
 LABEL org.opencontainers.image.title="qubit-app-web" \
       org.opencontainers.image.description="The Qubit app in a browser: Kubernetes views served with the host's kubeconfig or the pod's ServiceAccount" \
-      org.opencontainers.image.source="https://github.com/loopyreviews/qubit" \
+      org.opencontainers.image.source="https://github.com/breezyindustries/qubit" \
       org.opencontainers.image.url="https://usequbit.app" \
       org.opencontainers.image.licenses="MIT"
 COPY --from=builder /out/qubit-web /usr/local/bin/qubit-web

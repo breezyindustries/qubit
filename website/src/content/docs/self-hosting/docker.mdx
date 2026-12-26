@@ -13,7 +13,7 @@ docker run -d --name qubit \
   -e QUBIT_SECRET_KEY='<your secret key>' \
   -e QUBIT_PUBLIC_URL='https://qubit.example.com' \
   --read-only --tmpfs /tmp --restart unless-stopped \
-  ghcr.io/loopyreviews/qubit-server:latest
+  ghcr.io/breezyindustries/qubit-server:latest
 ```
 
 - `-v qubit-data:/data` holds the SQLite database. Back it up: see [Backups](/docs/self-hosting/backups).
@@ -35,7 +35,7 @@ Add the subcommand after the image name, with the same environment and volume:
 ```bash
 docker run --rm -v qubit-data:/data \
   -e QUBIT_SECRET_KEY='<your secret key>' \
-  ghcr.io/loopyreviews/qubit-server:<tag> migrate
+  ghcr.io/breezyindustries/qubit-server:<tag> migrate
 ```
 
 See [Server commands](/docs/self-hosting/cli) for the full list.

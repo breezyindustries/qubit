@@ -1,7 +1,7 @@
 name: app-web-image
 
 # Builds the multi-arch qubit-app-web image: the Qubit app compiled to WebAssembly
-# (scripts/build-web.sh) and served by crates/qubit-web. Pushes ghcr.io/loopyreviews/qubit-app-web:<sha>
+# (scripts/build-web.sh) and served by crates/qubit-web. Pushes ghcr.io/breezyindustries/qubit-app-web:<sha>
 # and :latest on main; pull requests only build. Each architecture builds natively (no QEMU),
 # then a final job stitches the per-arch digests into one manifest list.
 # A release (release.yml) calls it to push :X.Y.Z, :X.Y and :latest as well (the full version alone
@@ -62,7 +62,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/loopyreviews/qubit-app-web
+  IMAGE: ghcr.io/breezyindustries/qubit-app-web
   # Called by a release: push when it says so. Otherwise: push on main, never for pull requests.
   PUSH: ${{ inputs.version != '' && inputs.publish || inputs.version == '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
   # Tags besides :<sha>. Main moves :latest; a release names its own.
