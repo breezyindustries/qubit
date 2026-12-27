@@ -1,13 +1,21 @@
 ---
 title: "Qubit vs Teleport"
-headline: "Qubit vs Teleport: short-lived SSH certificates, two ways"
-description: "Teleport is an access platform that proxies every session. Qubit gives your team short-lived SSH certificates from a single small server. Here is when each makes sense."
+headline: "Qubit vs Teleport, and other Teleport alternatives"
+description: "Teleport proxies and records sessions. Qubit issues short-lived SSH certificates from one small server. How they compare, and when another Teleport alternative fits."
 date: "2026-12-05"
+updated: "2026-12-26"
 gradient: "dusk"
 cover: "org-policies"
+faq:
+  - q: "What are the alternatives to Teleport?"
+    a: "It depends on what you need from it. HashiCorp Boundary and Infisical PAM also broker access to servers and databases and can record sessions. Tailscale SSH controls SSH over a private network. Qubit and plain OpenSSH certificates cover short-lived SSH access without a proxy, and don't record sessions."
+  - q: "Is Teleport free?"
+    a: "Teleport Community Edition is free, but its license is only for organizations with fewer than 100 employees and less than $10 million in annual revenue. Teleport Enterprise has no public price: you ask for a quote."
+  - q: "Does Qubit record SSH sessions?"
+    a: "No. Qubit's audit log records every certificate issued or denied, with the login, host, lifetime and policy, but not what happens inside a session. If you need recordings, use Teleport or another tool that records."
 ---
 
-Teleport popularised a simple idea: stop handing out SSH keys and issue short-lived certificates instead. Qubit does that too. The difference is everything around the certificate. Teleport is an access platform that sits between your people and every resource they reach. Qubit is a desktop app with a small server that signs certificates, then gets out of the way.
+Teleport popularized a simple idea: stop handing out SSH keys and issue short-lived certificates instead. Qubit does that too. The difference is everything around the certificate. Teleport is an access platform that sits between your people and every resource they reach. Qubit is a desktop app with a small server that signs certificates, then gets out of the way.
 
 ## At a glance
 
@@ -23,14 +31,15 @@ Teleport popularised a simple idea: stop handing out SSH keys and issue short-li
     <tr><th scope="row">AI agent access</th><td><Yes /> A <code>qubit</code> command and skills for Claude Code, Codex and Muse, approved in the app</td><td><Yes /> MCP access, audited</td></tr>
     <tr><th scope="row">Databases, Windows desktops, web apps</th><td><No /></td><td><Yes /></td></tr>
     <tr><th scope="row">Session recording</th><td><No /></td><td><Yes /></td></tr>
-    <tr><th scope="row">Just-in-time access requests</th><td><No /></td><td><Yes /> Enterprise</td></tr>
+    <tr><th scope="row">Just-in-time access requests</th><td><No /></td><td><Yes /> Enterprise; Community Edition can request roles from the command line only</td></tr>
+    <tr><th scope="row">Single sign-on</th><td><No /></td><td><Yes /> GitHub on Community Edition; OIDC, SAML, Okta and others on Enterprise</td></tr>
     <tr><th scope="row">Encrypted shared vault of hosts and keys</th><td><Yes /></td><td><No /></td></tr>
-    <tr><th scope="row">Pricing</th><td>$60/month per organization, free self-hosted</td><td>Quote, by monthly active users and protected resources</td></tr>
+    <tr><th scope="row">Pricing</th><td>$60/month per organization, free self-hosted</td><td>Enterprise: no public price, quoted by monthly active users and protected resources. Community Edition: free under 100 employees and $10M revenue</td></tr>
   </tbody>
 </table>
 </div>
 
-<p class="note">Teleport details are from its website and docs in December 2026.</p>
+<p class="note">Teleport details are from its <a href="https://goteleport.com/docs/feature-matrix/">feature matrix</a>, <a href="https://goteleport.com/pricing/">pricing page</a>, <a href="https://goteleport.com/docs/usage-billing/">billing docs</a> and <a href="https://github.com/gravitational/teleport/blob/master/build.assets/LICENSE-community">Community Edition license</a>, read on 26 December 2026.</p>
 
 ## Two ways to hand out certificates
 
@@ -72,9 +81,20 @@ See [Agents and the CLI](https://usequbit.app/docs/app/agents) in the docs.
 
 ## Pricing
 
-Teleport Enterprise is quoted and priced on two numbers: monthly active users and protected resources, such as servers, clusters and databases. Teleport also publishes a free Community Edition; check its license terms against your company's size.
+Teleport Enterprise has no public price. It is quoted on two numbers: monthly active users and protected resources, such as servers, clusters and databases. Teleport also publishes a free Community Edition, which includes session recording and audit logs. Its license allows only organizations with fewer than 100 employees and less than $10 million in annual revenue.
 
-Qubit is free for one person. A team on Qubit Cloud pays $60 a month for the organization, however many members and servers it has. On your own Qubit server every feature is free.
+Qubit is free for one person. A team on Qubit Cloud pays $60 a month for the organization, however many members and servers it has. On your own Qubit server every feature is free. [What Kubernetes and SSH tools cost a team](/blog/kubernetes-ssh-tool-pricing) has the yearly figures for 5, 20 and 50 people.
+
+## Other Teleport alternatives
+
+Qubit replaces one part of Teleport: short-lived SSH access and a place to keep shared hosts. If you need a different part, look at these too.
+
+- **[HashiCorp Boundary](https://developer.hashicorp.com/boundary/docs/what-is-boundary)** is the closest in shape. It proxies connections to servers, databases and Kubernetes, signs people in through your identity provider, and grants access just in time. Session recording is in HCP Boundary Plus and Boundary Enterprise, not HCP Standard.
+- **[Infisical PAM](https://infisical.com/docs/documentation/platform/pam/overview)** gives people and AI agents access to databases, servers and clusters without handing over the credentials, and records every session. [Qubit vs Infisical](/blog/qubit-vs-infisical) compares the SSH side.
+- **[Tailscale SSH](https://tailscale.com/docs/features/tailscale-ssh)** fits if your machines are already on a Tailscale network. Tailscale checks who is connecting, and your access rules decide who can log in as whom, so there are no SSH keys to hand out. The machine you connect to has to run Linux or the open-source version of Tailscale on macOS. For session recording, Tailscale points to its separate PAM product.
+- **OpenSSH certificates on their own** cost nothing. `ssh-keygen -s` signs a key, and `TrustedUserCAKeys` in `sshd_config` trusts the CA. You write the rest yourself: who may get a certificate, how they ask for one, and the log.
+
+<p class="note">Details are from each company's docs, linked above, and OpenBSD's <a href="https://man.openbsd.org/ssh-keygen.1">ssh-keygen</a> manual, read on 26 December 2026.</p>
 
 ## Which one to pick
 

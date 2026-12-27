@@ -1,8 +1,9 @@
 ---
 title: "k9s commands and shortcuts: a cheat sheet"
 headline: "k9s commands cheat sheet: shortcuts, aliases and plugins"
-description: "A k9s cheat sheet: install, launch flags, : commands and aliases, / filters, hotkeys for logs, shell and delete, and the config, plugin and hotkey files."
+description: "The k9s commands and shortcuts you need: : commands, / filters, keys for logs, shell, scale, restart and delete, plus install, launch flags, config and plugin files."
 date: "2026-12-08"
+updated: "2026-12-26"
 gradient: "dusk"
 cover: "k8s-plugins"
 faq:
@@ -14,7 +15,25 @@ faq:
     a: "k9s keeps YAML files in a k9s directory whose location follows XDG and depends on your OS. Run k9s info to see the exact paths for config.yaml, plugins.yaml, hotkeys.yaml and aliases.yaml, or set K9S_CONFIG_DIR to choose the directory yourself."
 ---
 
-k9s is a terminal UI for Kubernetes: it watches the cluster live and puts most actions on a single key. These are the k9s commands and shortcuts most people use, checked against the k9s README and k9scli.io on 8 December 2026. The examples use a namespace called `shop` and a context called `staging`.
+k9s is a terminal UI for Kubernetes: it watches the cluster live and puts most actions on a single key. Run `k9s` to start it, then these are the k9s commands you'll use most:
+
+| Type | What it does |
+| --- | --- |
+| `:pod` | List pods. Any resource name works: `:deploy`, `:svc`, `:secret` |
+| `:ns` | List namespaces and switch to one |
+| `:ctx` | List contexts and switch to one |
+| `/web` | Filter the list to names matching `web` |
+| `enter` | Open the selected row, for example a pod's containers |
+| `l` | Logs of the selected pod |
+| `s` | Shell into the selected pod |
+| `d` | Describe the selected resource |
+| `e` | Edit the selected resource |
+| `ctrl-d` | Delete the selected resource, after asking |
+| `esc` | Go back |
+| `?` | Every key that works in this view |
+| `:q` | Quit |
+
+The rest of this page is the full cheat sheet, checked against the k9s README, k9scli.io and the source of k9s 0.60.0 on 26 December 2026. The examples use a namespace called `shop` and a context called `staging`.
 
 If you want the plain kubectl equivalents, the [kubectl cheat sheet](/blog/kubectl-cheat-sheet) has them grouped by task.
 
@@ -26,10 +45,14 @@ sudo port install k9s              # macOS, MacPorts
 winget install k9s                 # Windows
 scoop install k9s                  # Windows
 choco install k9s                  # Windows
+pacman -S k9s                      # Arch Linux
+dnf install k9s                    # Fedora 42 and later
+zypper install k9s                 # openSUSE
+snap install k9s --devmode         # Linux, snap
 go install github.com/derailed/k9s@latest
 ```
 
-k9s reads your kubeconfig, so the contexts you use with `kubectl` are already there.
+On Ubuntu and Debian, the [releases page](https://github.com/derailed/k9s/releases) has a `.deb` for `apt install`. k9s reads your kubeconfig, so the contexts you use with `kubectl` are already there.
 
 ## Launch it
 
@@ -53,6 +76,7 @@ Type `:` and a resource name to open its view. k9s accepts the singular, the plu
 :pod                 pods in the current namespace
 :pod shop            pods in shop
 :pod /web            pods whose name matches web
+:pod shop -f web     pods in shop, fuzzy match on web
 :pod app=web,env=dev pods with those labels
 :pod @staging        pods in another context (switches context)
 :dp                  deployments
@@ -62,7 +86,8 @@ Type `:` and a resource name to open its view. k9s accepts the singular, the plu
 :ctx staging         switch straight to a context
 :xray deploy shop    Xray view of deployments in shop
 :pulses  or  :pu     Pulses view
-:popeye  or  :pop    Popeye view, a cluster sanitizer
+:helm                Helm releases
+:pf                  active port forwards
 :screendump  or :sd  saved resource dumps
 :q                   quit
 ```
@@ -70,6 +95,8 @@ Type `:` and a resource name to open its view. k9s accepts the singular, the plu
 `ctrl-a` lists every resource alias k9s knows. `-` jumps back to the last command, the way `cd -` does, and `[` and `]` move back and forward through history. `esc` leaves any mode or goes up a view.
 
 Xray takes `po`, `svc`, `dp`, `rs`, `sts` or `ds`, with an optional namespace.
+
+Older cheat sheets, and the k9s README, still list `:popeye`. k9s removed that view in version 0.31.9, and its release notes say to run the separate `popeye` command instead.
 
 ## Filters: `/`
 
@@ -94,25 +121,31 @@ In any list, `/` filters what's on screen:
 | `p` | Previous logs | Resource specific |
 | `s` | Shell into the container | Pods |
 | `a` | Attach to the container | Pods |
+| `o` | Show the node the pod runs on | Pods |
 | `shift-f` | Port forward | Pods, Services, containers |
 | `f` | Show port forwards | Pods, Services, containers |
 | `ctrl-d` | Delete (Tab and Enter to confirm) | Any resource |
 | `ctrl-k` | Kill, no confirmation, like `kubectl delete --now` | Any resource |
+| `s` | Scale | Deployments, StatefulSets |
 | `r` | Restart | Deployments, DaemonSets, StatefulSets |
 | `z` | View ReplicaSets | Deployments |
 | `ctrl-l` | Roll back | ReplicaSets |
+| `r` | List a release's revisions, then `r` on one to roll back to it | Helm releases |
 | `t` | Trigger a CronJob now | CronJobs |
-| `u` | Cordon or uncordon | Nodes |
+| `s` | Suspend or resume | CronJobs |
+| `c`, `u` | Cordon, uncordon | Nodes |
 | `r` | Drain | Nodes |
 | `shift-j` | Jump to owner | Resources with an owner |
 | `space` | Mark a row; `ctrl-space` marks a range | Lists |
 | `ctrl-w` | Toggle wide columns | Lists |
+| `ctrl-z` | Show only rows with a problem | Lists |
+| `ctrl-s` | Save the list to a file | Lists |
 | `shift-n`, `shift-a`, `shift-s` | Sort by name, age, status | Lists |
 | `c`, `n` | Copy the resource name, the namespace | Lists |
 
 In the log view, `w` toggles wrapping, `t` toggles timestamps and `f` goes full screen. `ctrl-r` reloads any view.
 
-After `shift-f`, the port forward lives as long as the k9s session. `:pf` lists active forwards, and `ctrl-b` on one runs a benchmark against it.
+After `shift-f`, the port forward lives as long as the k9s session. `:pf` lists active forwards, and `b` on one starts or stops a benchmark against it. ([Helm rollback](/blog/helm-rollback) explains what `r` does to a release.)
 
 ## Config files
 
@@ -126,7 +159,8 @@ k9s keeps its settings as YAML in a `k9s` directory whose location follows XDG a
 | `plugins.yaml` | Your own commands, under `$XDG_CONFIG_HOME/k9s/` |
 | `plugins/` | More plugin files, in the config and data directories |
 | `views.yaml` | Custom columns per resource |
-| `skins/` | Colour themes |
+| `jumps.yaml` | Which resource opens from a custom resource |
+| `skins/` | Color themes |
 
 Hotkeys and plugins can also be set per context, in a `clusters/<cluster>/<context>/` folder under the data directory.
 
