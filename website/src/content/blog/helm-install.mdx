@@ -1,11 +1,14 @@
 ---
-title: "helm install, upgrade, list and uninstall with examples"
-headline: "helm install, upgrade and uninstall: commands and flags"
-description: "Add a chart repo, install a release into a namespace with your values, preview it with --dry-run, upgrade it safely, list releases and uninstall them."
+title: "How to use Helm: install, upgrade, list and uninstall"
+headline: "How to use Helm: helm install, upgrade, list and uninstall"
+description: "How to use Helm from start to finish: install the CLI, add a chart repo, then helm install, upgrade, roll back, list and uninstall a release, with the flags that matter."
 date: "2026-12-08"
+updated: "2026-12-26"
 gradient: "peach"
 cover: "k8s-workload-logs"
 faq:
+  - q: "How do I use Helm for the first time?"
+    a: "Install the helm command, point kubectl at your cluster, add a chart repository with helm repo add, and run helm install with a release name and a chart. Change it later with helm upgrade, undo a change with helm rollback, and remove it with helm uninstall."
   - q: "What is the difference between helm install and helm upgrade --install?"
     a: "helm install fails if a release with that name already exists. helm upgrade --install installs the release when it's missing and upgrades it when it's there, so the same command works on the first run and every run after, which is why CI pipelines use it."
   - q: "Why does helm list show nothing?"
@@ -17,6 +20,43 @@ faq:
 `helm install` takes a chart and a release name and deploys the chart's manifests into your cluster with the values you pass. `helm upgrade` changes a release, `helm list` shows what's installed, and `helm uninstall` removes it. If you're new to charts, [what is a Helm chart](/blog/helm-chart) explains charts, values and releases first.
 
 The examples use Helm 4. Where Helm 3 spells a flag differently, both are given.
+
+## How to use Helm, start to finish
+
+You need a cluster and a kubeconfig that reaches it: if `kubectl get nodes` works, Helm will too, because it uses the same current context. ([Install kubectl](/blog/install-kubectl) if you don't have it.) Helm itself is one program on your computer, with nothing to install in the cluster:
+
+```bash
+brew install helm              # macOS or Linux, Homebrew
+winget install Helm.Helm       # Windows
+sudo snap install helm --classic   # Linux, snap
+helm version
+```
+
+[Helm's install page](https://helm.sh/docs/intro/install/) has the script and the apt and dnf packages. Then this is the whole life of a release, using podinfo, a small demo app:
+
+```bash
+# 1. Add the repository the chart lives in
+helm repo add podinfo https://stefanprodan.github.io/podinfo
+helm repo update
+
+# 2. Install the chart as a release called web
+helm install web podinfo/podinfo -n shop --create-namespace
+
+# 3. Check it
+helm list -n shop
+kubectl get pods -n shop
+
+# 4. Change a setting
+helm upgrade web podinfo/podinfo -n shop --set replicaCount=3
+
+# 5. Undo that change
+helm rollback web -n shop
+
+# 6. Remove it
+helm uninstall web -n shop
+```
+
+The sections below cover each command, with the flags you'll want once the release matters. Undoing a change has [its own guide](/blog/helm-rollback).
 
 ## Add a chart repository
 
@@ -87,7 +127,7 @@ helm install web podinfo/podinfo -n shop -f values-prod.yaml --set ui.color=gree
 helm install web podinfo/podinfo -n shop -f values-prod.yaml --dry-run=server --debug
 ```
 
-`--dry-run` renders the chart and prints the manifests without creating anything. `--dry-run=client` doesn't contact the cluster at all. `--dry-run=server` does, so chart lookups and validation against the real API work. `--debug` adds verbose output, which helps when a template fails to render. To render templates with no cluster in reach, `helm template` does the same job locally.
+A dry run renders the chart and prints the manifests without creating anything. `--dry-run=client` doesn't contact the cluster at all. `--dry-run=server` does, so chart lookups and validation against the real API work. Helm 4 still accepts `--dry-run` on its own but warns that it's deprecated, so write `=client` or `=server`. The output includes any Secrets in the chart. Add `--hide-secret` to leave them out, for example in CI logs. `--debug` adds verbose output, which helps when a template fails to render. To render templates with no cluster in reach, `helm template` does the same job locally.
 
 ### Wait for the release to be ready
 
@@ -137,7 +177,7 @@ NAME   NAMESPACE  REVISION  UPDATED                                 STATUS    CH
 web    shop       2         2026-12-08 10:14:02.118 +0000 UTC       deployed  podinfo-7.0.0  7.0.0
 ```
 
-`-A` (`--all-namespaces`) lists releases everywhere, which is the fix when `helm list` comes back empty. Narrow it down with these:
+`-A` (`--all-namespaces`) lists releases everywhere, which is the fix when `helm list` comes back empty. Helm 4 lists releases in any status. Helm 3 lists only deployed and failed ones unless you add `-a`, so a release stuck in a pending state is easy to miss. Narrow it down with these:
 
 ```bash
 helm list -A --failed

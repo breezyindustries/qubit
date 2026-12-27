@@ -1,8 +1,9 @@
 ---
-title: "helm rollback: undo a bad Helm upgrade"
-headline: "helm rollback: roll a release back to an earlier revision"
-description: "How helm rollback works: find a revision with helm history, roll back to it or to the previous one, the flags worth knowing, and how to fix a release stuck in pending-upgrade."
+title: "helm rollback: roll back to the previous version"
+headline: "helm rollback: command to roll back to a previous version"
+description: "The helm rollback command: go back to the previous version or to a revision you pick from helm history, which flags work in Helm 3 and Helm 4, and how to fix pending-upgrade."
 date: "2026-12-08"
+updated: "2026-12-26"
 gradient: "dusk"
 cover: "k8s-pods"
 faq:
@@ -14,7 +15,15 @@ faq:
     a: "The latest revision is stuck in a pending state, usually because helm was interrupted. If no helm command is still running, roll back to the last deployed revision with helm rollback, or delete the stuck revision's Secret, sh.helm.release.v1.NAME.vN."
 ---
 
-`helm rollback` puts a release back the way it was at an earlier revision. Every `helm install`, `helm upgrade` and `helm rollback` records a numbered revision, and Helm keeps the [chart](/blog/helm-chart), values and rendered manifest of each one, so going back doesn't need the old chart or values file.
+To roll a Helm release back to the previous version, run `helm rollback` with the release name and its namespace. To go back further, add a revision number from `helm history`:
+
+```bash
+helm rollback web -n shop      # back to the previous revision
+helm history web -n shop       # list the revisions
+helm rollback web 2 -n shop    # back to revision 2
+```
+
+`web` is the release and `shop` its namespace. `helm rollback` puts the release back the way it was at that revision. Every `helm install`, `helm upgrade` and `helm rollback` records a numbered revision, and Helm keeps the [chart](/blog/helm-chart), values and rendered manifest of each one, so going back doesn't need the old chart or values file.
 
 ## Find the revision with helm history
 
@@ -36,7 +45,7 @@ helm get values web -n shop --revision 2
 helm get manifest web -n shop --revision 2
 ```
 
-## Roll back
+## Roll back to a specific revision
 
 ```bash
 helm rollback web 2 -n shop
@@ -46,7 +55,11 @@ helm rollback web 2 -n shop
 Rollback was a success! Happy Helming!
 ```
 
-The first argument is the release, the second the revision. Leave the revision out, or pass `0`, to go back to the revision just before the current one:
+The first argument is the release, the second the revision.
+
+## Roll back to the previous version
+
+Leave the revision out, or pass `0`, to go back to the revision just before the current one:
 
 ```bash
 helm rollback web -n shop
@@ -69,15 +82,31 @@ REVISION  STATUS      CHART       DESCRIPTION
 
 Revision 4 is a copy of revision 2's chart, values and manifest. Helm applies that manifest against what's running, deletes resources that only the newer revision created (unless they're annotated `helm.sh/resource-policy: keep`), and marks revision 4 `deployed`. Your next `helm upgrade` starts from revision 4's values, so if you upgrade with `--reuse-values` you get the old values back too.
 
+A rollback only changes the objects in the release's manifest. It doesn't undo a database migration the newer version ran, or restore data in a volume. It also leaves CRDs from a chart's `crds/` folder alone, because Helm doesn't upgrade or delete those.
+
 Helm keeps 10 revisions per release by default. Change that with `--history-max` on `helm upgrade` or `helm rollback`, where `0` means no limit.
+
+## Check what a rollback will change
+
+`helm rollback --dry-run=client` (plain `--dry-run` in Helm 3) is less useful than it sounds. It checks that the release and the revision exist, then prints the same success line as a real rollback. It doesn't show the changes. To see those, compare the two manifests:
+
+```bash
+diff <(helm get manifest web -n shop --revision 3) \
+     <(helm get manifest web -n shop --revision 2)
+```
+
+This works in bash and zsh. Lines starting with `>` are what the rollback brings back.
 
 ## Flags worth knowing
 
-- **`--wait`** waits until the rolled-back Deployments, StatefulSets and other resources are ready before reporting success, up to `--timeout` (5 minutes by default). Without it, Helm reports success once the API server accepts the changes. Add `--wait-for-jobs` to wait for Jobs to finish too.
+These are the same in Helm 3 and Helm 4 unless noted.
+
+- **`--wait`** waits until the rolled-back Deployments, StatefulSets and other resources are ready before reporting success, up to `--timeout` (5 minutes by default). Without it, Helm waits only for the chart's hooks, and reports success once the API server accepts the changes. Add `--wait-for-jobs` to wait for Jobs to finish too.
 - **`--cleanup-on-fail`** deletes resources the rollback created if the rollback fails, so a half-applied rollback doesn't leave new objects behind.
-- **`--dry-run`** shows what would happen without changing anything.
 - **`--no-hooks`** skips the chart's `pre-rollback` and `post-rollback` hooks.
-- **`--force`** (Helm 3) replaces resources by deleting and recreating them when a patch fails. In Helm 4 it's `--force-replace`. Deleting a Deployment or Service to recreate it means downtime, and a recreated Service of type LoadBalancer can get a new address. Use it when a field that can't be changed in place blocks the rollback, and not as a default.
+- **`--force-replace`** (Helm 4) or **`--force`** (Helm 3) sends each object as a full replacement instead of a patch. Helm 3's help text says it deletes and recreates, but the code only replaces in place, so a field Kubernetes won't let you change, such as a Deployment's selector, still fails. For that, delete the object yourself and run the rollback again, which creates it. Expect downtime while it's gone. In Helm 4, `--force-replace` doesn't work with server-side apply, so add `--server-side=false` if Helm says so.
+- **`--force-conflicts`** (Helm 4) takes back fields that another tool changed, when a rollback using server-side apply stops on a conflict.
+- **`--recreate-pods`** exists only in Helm 3. In either version, `kubectl rollout restart` restarts a Deployment's pods.
 
 ## A release stuck in pending-upgrade
 
@@ -89,7 +118,7 @@ Error: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progre
 
 First make sure nothing is still running: another pipeline or a colleague may really be mid-upgrade. Then pick one of these.
 
-**Roll back to the last deployed revision.** Helm's rollback doesn't refuse a pending release, and it supersedes the stuck revision:
+**Roll back to the last deployed revision.** Helm's rollback doesn't refuse a pending release. It adds a new `deployed` revision on top of the stuck one, so upgrades work again, though the stuck one can still say `pending-upgrade` in the history:
 
 ```bash
 helm history web -n shop
@@ -111,7 +140,7 @@ To stop this from happening, give long upgrades enough `--timeout`, and use `--a
 
 ## helm rollback or kubectl rollout undo
 
-`kubectl rollout undo deployment/web` also goes back to an older version, but only of one Deployment's pod template, using the ReplicaSets the Deployment kept. It doesn't know about Helm. The ConfigMaps, Services and other objects the chart changed stay as they are, Helm's history still says the newer revision is deployed, and the next `helm upgrade` overwrites your undo. For a release Helm manages, use `helm rollback`. Use `rollout undo` for Deployments you apply with kubectl. The [kubectl cheat sheet](/blog/kubectl-cheat-sheet) lists the other rollout commands.
+`kubectl rollout undo deployment/web` also goes back to an older version, but only of one Deployment's pod template, using the ReplicaSets the Deployment kept. It doesn't know about Helm. The ConfigMaps, Services and other objects the chart changed stay as they are, Helm's history still says the newer revision is deployed, and the next `helm upgrade` overwrites your undo. For a release Helm manages, use `helm rollback`. [How to use Helm](/blog/helm-install) covers the install and upgrade commands that come before it. Use `rollout undo` for Deployments you apply with kubectl. The [kubectl cheat sheet](/blog/kubectl-cheat-sheet) lists the other rollout commands.
 
 ## Roll back in Qubit
 
