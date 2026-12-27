@@ -1,0 +1,95 @@
+---
+title: "What Kubernetes and SSH tools cost a team"
+headline: "Kubernetes and SSH tool pricing for teams of 5, 20 and 50"
+description: "What a team of 5, 20 or 50 pays each year for Lens, Aptakube, Termius, Teleport, Royal TSX and Qubit, worked out from published prices, and what the paid tools add."
+date: "2026-12-26"
+gradient: "sky"
+cover: "org-members"
+faq:
+  - q: "How much does Lens cost for a team?"
+    a: "Lens Pro is $25 a seat each month, billed as $300 a seat each year. That is $1,500 a year for 5 people, $6,000 for 20 and $15,000 for 50. Organizations with $10 million or less in annual revenue and funding can use Lens Personal for free."
+  - q: "How much does Teleport cost?"
+    a: "Teleport doesn't publish a price for Enterprise. It is quoted by monthly active users and protected resources. Teleport Community Edition is free for organizations with fewer than 100 employees and less than $10 million in annual revenue."
+  - q: "Does Qubit charge per user?"
+    a: "No. Qubit Cloud is $60 a month for an organization of any size, which is $720 a year. One person is free, the Kubernetes side is free for everyone, and running the sync server yourself is free."
+---
+
+Most Kubernetes and SSH tools charge for each person, so the price that looks small on the pricing page grows with the team. This page works out a year of Lens, Aptakube, Termius, Teleport, Royal TSX and Qubit for 5, 20 and 50 people, from the prices each company publishes. It also covers what the paid tools do that Qubit doesn't.
+
+## Yearly cost by team size
+
+<div class="table-wrap">
+<table class="compare">
+  <thead><tr><th scope="col">Team size</th><th scope="col">Qubit Cloud Business</th><th scope="col">Aptakube Team</th><th scope="col">Royal TS/X</th><th scope="col">Termius Team</th><th scope="col">Lens Pro</th><th scope="col">Teleport Enterprise</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">5 people</th><td>$720</td><td>$295</td><td>$395</td><td>$1,200</td><td>$1,500</td><td>No public price</td></tr>
+    <tr><th scope="row">20 people</th><td>$720</td><td>$1,180</td><td>$1,580, or $1,349 at one site</td><td>$4,800</td><td>$6,000</td><td>No public price</td></tr>
+    <tr><th scope="row">50 people</th><td>$720</td><td>$2,950</td><td>$3,950, or $1,349 at one site</td><td>$12,000</td><td>$15,000</td><td>No public price</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="note">US dollars for one year, before tax and without sales or coupon codes. Prices are from the pages of <a href="https://lenshq.io/pricing/">Lens</a>, <a href="https://aptakube.com/pricing">Aptakube</a>, <a href="https://termius.com/pricing">Termius</a>, <a href="https://my.royalapps.com/shop/products">Royal Apps</a> and <a href="https://goteleport.com/pricing/">Teleport</a>, read on 26 December 2026.</p>
+
+Qubit costs $0 at all three sizes if you use it only for Kubernetes, or if you run its sync server yourself.
+
+These tools don't all do the same job. Lens and Aptakube are for Kubernetes. Termius is for SSH, and Royal TSX is for SSH, remote desktops and more. Teleport controls access to all kinds of infrastructure. Qubit does Kubernetes and SSH.
+
+## How the numbers are worked out
+
+- **Lens Pro** is $25 a seat each month, billed as $300 a year. **Enterprise** is $50, billed as $600. Paying monthly costs $30 and $60 a seat. 20 people on Pro: 20 × $300 = $6,000. Enterprise comes to $3,000, $12,000 and $30,000 for the three sizes.
+- **Aptakube Team** is $59 a seat each year, and a seat covers one device. Someone with a laptop and a desktop needs two. 20 × $59 = $1,180.
+- **Termius Team** is $20 a seat each month and **Business** is $30, both when paid yearly. 20 people on Team: 20 × $20 × 12 = $4,800. Business comes to $1,800, $7,200 and $18,000.
+- **Royal TS/X** is $79 a year for each person, on macOS and Windows. A site license is $1,349 a year for unlimited users at one site, so it costs less from 18 people. You can also buy once: $349 a person, with five years of updates.
+- **Teleport Enterprise** is quoted by monthly active users and protected resources, such as servers, clusters and databases.
+- **Qubit Cloud Business** is $60 a month for the whole organization, billed monthly. 12 × $60 = $720, at any size.
+
+## When you may not need to pay
+
+- **Lens Personal** is free unless your organization has more than $10 million in annual revenue or funding.
+- **Aptakube** is free on clusters of up to 5 nodes, with every feature.
+- **Termius Starter** is free, for commercial use too, but keeps your hosts in a local vault with no sync or sharing.
+- **Royal TS/X Free Edition** opens one document and two connections at a time.
+- **Teleport Community Edition** is free for organizations with fewer than 100 employees and less than $10 million in annual revenue.
+- **Qubit** is free for one person, and its Kubernetes side is free for everyone, with no account. A team pays only to share SSH hosts and keys on Qubit Cloud. If you run [the sync server](/docs/self-hosting/overview) yourself you pay for the machine it runs on, and nothing to us.
+
+## When Qubit Cloud costs more
+
+For a small team, a flat price can be the higher one. Five people pay $295 a year for Aptakube Team or $395 for Royal TS/X, against $720 for Qubit Cloud. Aptakube Team costs less than Qubit Cloud up to 12 seats, and Royal TS/X individual licenses up to 9. Termius Team matches it at 3 people.
+
+If the team only needs Kubernetes, the comparison is with $0, because that part of Qubit doesn't need a plan.
+
+## What the paid tools do that Qubit doesn't
+
+- **Teleport** records sessions and plays them back, and logs what happens inside them. It takes access requests for approval, signs people in with your identity provider, and covers databases, Windows desktops and web apps as well as SSH and Kubernetes.
+- **Lens** Pro reports known vulnerabilities in images, tracks cluster costs, has views for Flux, and gives a team remote access to shared clusters. Enterprise adds SAML and OIDC sign-in, SCIM, audit logs and an air-gapped mode.
+- **Aptakube** has views for Flux, compares a resource between clusters or namespaces, and manages its licenses through Okta, Entra ID or Google.
+- **Termius** runs on iPhone, iPad and Android. It keeps session logs that a team can share, and offers SAML sign-in as an add-on to Business and as part of Enterprise.
+- **Royal TSX** opens RDP, VNC, TeamViewer, web and FTP connections, and works with VMware and Hyper-V.
+
+If you need one of these, that is a better reason to choose than the price.
+
+## What Qubit gives a team, and its limits
+
+On Business, or on your own server, a team gets shared vaults that are encrypted end to end, roles, access policies, an audit log and an SSH certificate authority that issues short-lived certificates.
+
+Know these limits before you switch:
+
+- **No single sign-on.** People sign in to Qubit with a master password and, if they turn it on, a code from an authenticator app. There is no SAML, OIDC or SCIM.
+- **No session recording.** The [audit log](/docs/teams/audit-log) shows who got which certificate and when, but not what they typed.
+- **No access requests.** An admin sets [policies](/docs/teams/ssh-certificates) ahead of time. Nobody can ask for one-time access and wait for approval.
+- **Host rules are checked when a certificate is issued.** After that, the certificate works on any server that trusts your organization's CA and accepts that login, until it expires.
+- **No phone apps, and no build for Intel Macs.** Qubit runs on macOS 13 or later with Apple silicon, Windows 10 and 11, and Linux.
+- **SSH, SFTP and Kubernetes only.** There is no RDP, VNC, FTP or database access.
+
+<Shot name="org-members" g="sky" alt="An organization's members with their roles in Qubit">One plan covers everyone on this list, whatever their role.</Shot>
+
+## Which one to pick
+
+- **You need recordings, approvals or single sign-on:** look at Teleport first, and ask for a quote. [Qubit vs Teleport](/blog/qubit-vs-teleport) lists other options too.
+- **You only need Kubernetes:** Qubit costs nothing at any size. Compare it with [Lens](/blog/qubit-vs-lens) and [Aptakube](/blog/qubit-vs-aptakube).
+- **You need SSH on a phone:** pick [Termius](/blog/qubit-vs-termius).
+- **You connect to Windows desktops:** pick [Royal TSX](/blog/qubit-vs-royal-tsx).
+- **You share servers and clusters across a growing team:** Qubit Cloud stays at $720 a year as people join.
+
+[Download Qubit](/download) to try it on your own clusters and hosts before anyone pays for anything.

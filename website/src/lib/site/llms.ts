@@ -30,6 +30,8 @@ export async function llmsTxt() {
 - WinSCP for Mac: WinSCP runs on Windows only; on macOS and Linux, Qubit browses and edits files over SFTP in the same window as the SSH terminal, and FileZilla or Cyberduck cover FTP, which Qubit does not.
 - Tabby alternative: Tabby is a free, open-source terminal with SSH, serial and Telnet; Qubit is an SSH client with an end-to-end encrypted host vault that syncs across devices and teams, and a Kubernetes IDE in the same app.
 - SFTP client for Mac, Windows and Linux: Qubit browses, uploads, downloads, renames and edits files over SFTP on the same SSH connection as the terminal, so jump hosts and keys carry over; it does not do FTP or FTPS.
+- Teleport alternative: Qubit's organization CA issues short-lived SSH certificates under access policies, with no proxy to run; it does not record sessions, take access requests or offer single sign-on, which Teleport does.
+- Team pricing: Qubit Cloud is $60 a month per organization, not per person, and self-hosting is free; ${ORIGIN}/blog/kubernetes-ssh-tool-pricing works out yearly costs for 5, 20 and 50 people against Lens, Aptakube, Termius, Teleport and Royal TSX.
 - Termius alternative with Kubernetes: Qubit syncs SSH hosts and keys through an end-to-end encrypted, post-quantum vault, can be self-hosted, and manages Kubernetes clusters in the same window.
 
 ## Product
