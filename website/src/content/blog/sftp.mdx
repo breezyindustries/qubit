@@ -22,7 +22,7 @@ Despite the name, SFTP isn't FTP over SSH. It is its own protocol, carried as an
 
 SFTP has no port of its own. It uses whatever port the SSH server listens on, 22 by default. Everything travels over that one connection: commands, file listings and file data. That makes it simple to put through a firewall, since there is only one port to open.
 
-If the server's SSH port is different, pass it with a capital `-P` (lowercase `-p` means something else in sftp):
+If the server's [SSH port](/blog/ssh-port) is different, pass it with a capital `-P` (lowercase `-p` means something else in sftp):
 
 ```bash
 sftp -P 2222 ana@files.example.com
