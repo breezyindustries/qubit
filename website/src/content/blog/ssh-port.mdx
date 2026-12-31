@@ -1,8 +1,9 @@
 ---
-title: "What port does SSH use?"
-headline: "SSH port: the default, using another one and changing it"
-description: "SSH uses TCP port 22 by default. How to connect on another port, change the port sshd listens on, update firewalls and SELinux, and check which port is open."
+title: "SSH port: default 22, and how to use another"
+headline: "SSH port: the default is 22. How to use or change it"
+description: "The default SSH port is TCP 22. The port flag for ssh, scp, sftp, rsync and git, how to change the port sshd listens on, and which port number to pick."
 date: "2026-12-08"
+updated: "2026-12-31"
 gradient: "mint"
 cover: "ssh-terminal"
 faq:
@@ -10,27 +11,43 @@ faq:
     a: "TCP port 22. Both the ssh client and the sshd server use 22 unless the Port option says otherwise, in ~/.ssh/config on the client or sshd_config on the server."
   - q: "How do I SSH to a different port?"
     a: "Pass -p with the port number, for example ssh -p 2222 server.example.com. To save it, add a Port line under the host's entry in ~/.ssh/config. For scp and sftp the flag is a capital -P."
+  - q: "Is SSH TCP or UDP?"
+    a: "TCP. An SSH server listens on TCP port 22, so a firewall rule for SSH only needs to allow TCP."
   - q: "Does changing the SSH port make a server more secure?"
     a: "Only a little. It cuts the number of automated login attempts in your logs, but a port scan finds sshd on any port in seconds. Key-only logins and an up-to-date sshd are what keep a server safe."
 ---
 
-SSH uses **TCP port 22** by default. The ssh client connects to 22 unless you tell it otherwise, and `sshd` listens on 22 unless its config says otherwise. Both sides can be changed, and both have to agree.
+The default SSH port is **22**, over TCP. To connect on another port, pass `-p`: `ssh -p 2222 user@host`. The server has to be listening on the port you give.
+
+SFTP and scp run over SSH, so they use the same port. The ports next to it belong to the older protocols SSH replaced:
+
+| Port | Protocol |
+| --- | --- |
+| 21 | FTP |
+| **22** | **SSH, SFTP and scp** |
+| 23 | Telnet |
+
+That is no accident. Tatu Ylönen, who wrote SSH in 1995, [asked for 22](https://www.ssh.com/academy/ssh/port) because it was free and sat between the two.
 
 ## Connect to SSH on another port
 
-When a server's sshd listens on a different port, give the client `-p`:
+The flag isn't the same in every tool. ssh takes a lowercase `-p`; scp and sftp take a capital `-P`, because their `-p` already means "preserve file times":
 
-```bash
-ssh -p 2222 deploy@server.example.com
-```
+| Tool | Command with port 2222 |
+| --- | --- |
+| ssh | `ssh -p 2222 deploy@server.example.com` |
+| scp | `scp -P 2222 backup.tar deploy@server.example.com:` |
+| sftp | `sftp -P 2222 deploy@server.example.com` |
+| rsync | `rsync -av -e 'ssh -p 2222' site/ deploy@server.example.com:site/` |
+| git | `git clone ssh://git@server.example.com:2222/team/app.git` |
+| ssh-copy-id | `ssh-copy-id -p 2222 deploy@server.example.com` |
+| ssh-keyscan | `ssh-keyscan -p 2222 server.example.com` |
 
-You can also put the port in the destination as a URI:
+With git, use the full `ssh://` address. In the short form, `git@server:2222/team/app.git`, git reads `2222` as part of the path.
 
-```bash
-ssh ssh://deploy@server.example.com:2222
-```
+### Save the port in your SSH config
 
-Typing the port every time gets old. Save it in your [SSH config file](/blog/ssh-config-file):
+Put the port in your [SSH config file](/blog/ssh-config-file) and you can leave the flag out:
 
 ```
 Host nas
@@ -39,12 +56,7 @@ Host nas
     User admin
 ```
 
-Now `ssh nas` connects to port 2222. scp and sftp read the same file, so `scp backup.tar nas:` works too. On their command lines the flag is a capital `-P`, because `-p` already means "preserve times" in scp:
-
-```bash
-scp -P 2222 backup.tar deploy@server.example.com:
-sftp -P 2222 deploy@server.example.com
-```
+Now `ssh nas` connects to port 2222. Every tool in the table runs ssh underneath or reads the same file, except ssh-keyscan, so `scp backup.tar nas:` works too.
 
 To check which port ssh will use for a host after your config is applied:
 
@@ -52,7 +64,33 @@ To check which port ssh will use for a host after your config is applied:
 ssh -G nas | grep '^port '
 ```
 
+### If your network blocks port 22
+
+Some office, hotel and guest networks only let web traffic out. If the server is yours, you can have sshd listen on 443 as well, as long as no web server is using it. GitHub already offers this at a separate address:
+
+```bash
+ssh -T -p 443 git@ssh.github.com
+```
+
+[GitHub SSH key](/blog/github-ssh-key) shows how to make that the default for every repository.
+
 ## Change the port sshd listens on
+
+### Pick a port number
+
+Any free TCP port from 1 to 65535 works, but some are better choices:
+
+- **Below 1024:** only root can listen there by default, so no ordinary user can put a fake login on the port if sshd stops. Check that nothing else uses the number.
+- **1024 to 32767:** the usual choice. 2222 is popular and easy to remember. It is [registered](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=2222) to EtherNet/IP, an industrial protocol, which matters only if you run that equipment.
+- **32768 to 60999:** avoid these on Linux. The kernel [hands them out](https://docs.kernel.org/networking/ip-sysctl.html) to outgoing connections by default, so the port can be taken when sshd starts.
+
+To see whether a port is free on the server, run this. No output below the header means nothing is listening:
+
+```bash
+sudo ss -tln 'sport = :2222'
+```
+
+### Change it step by step
 
 Make sure you can still get in if something goes wrong: keep your current session open, or have console access from your cloud provider.
 
@@ -169,8 +207,6 @@ The protections that matter:
 - **No root password logins.** OpenSSH's default for `PermitRootLogin` is `prohibit-password`, which already refuses root passwords. Keep it that way or set it to `no`.
 - **Updates.** Keep openssh-server patched.
 - **Rate limiting.** fail2ban, or `sudo ufw limit 2222/tcp`, slows down repeated attempts.
-
-A port above 1024 also has a small catch: if sshd ever stops, any local user could start a program on that port. Ports below 1024 can only be bound by root.
 
 ## The SSH port in Qubit
 
